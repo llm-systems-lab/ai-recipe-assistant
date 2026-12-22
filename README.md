@@ -36,8 +36,7 @@ A separate Error Handler workflow retrieves execution details through the n8n AP
 
 ### Error handler
 
-<!-- ![Error handler](screenshots/error-handler.svg) -->
-<img src="screenshots/error-handler.svg" width="800" alt="Main workflow" />
+![Error handler](screenshots/error-handler.svg)
 
 ## Tech Stack
 
