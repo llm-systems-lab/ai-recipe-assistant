@@ -1,0 +1,885 @@
+{
+  "name": "Recipe Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -400,
+        -16
+      ],
+      "id": "31ddfc2e-6352-4bff-a334-41737ac82858",
+      "name": "Telegram Trigger",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "5deaef80-6b54-4d88-9d54-7cb86a579164"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "b97a481e-eb0e-4b64-9afb-ecf7d2202b65",
+                    "leftValue": "={{ $json.message.photo }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c05cb00d-e098-4614-a29e-2be0bfbfd97a",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -192,
+        -64
+      ],
+      "id": "b9027002-931b-4cb9-8b3b-0466a4dd4ec3",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        144
+      ],
+      "id": "4b54eed0-a2e1-4ce5-8be4-21f26022ec51",
+      "name": "Get a voice file",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[$json.message.photo.length - 1].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        -16
+      ],
+      "id": "d6da6fc1-adce-461d-9322-9938e2617110",
+      "name": "Get an image",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "text": "Identify the food ingredients provided by the user.\n\nReturn only simple, common ingredient names suitable for searching in TheMealDB.\n\nRules:\n- Use short, generic ingredient names.\n- Remove unnecessary adjectives, preparation methods, brands, and packaging details.\n- Prefer common database-friendly names over specific culinary descriptions.\n- Use singular forms where appropriate.\n- Remove descriptive words when they don't identify a distinct ingredient.\n- Do not invent ingredients or change their meaning.\n- Preserve important distinctions between different ingredients.\n\nExamples:\n- \"pizza dough\" → \"dough\"\n- \"mozzarella cheese\" → \"mozzarella\"\n- \"crushed tomatoes\" → \"tomato\"\n- \"lean minced beef\" → \"beef\"\n- \"red onions\" → \"onion\"\n- \"fresh basil leaves\" → \"basil\"\n\nReturn a valid JSON object with exactly this structure:\n{\n  \"ingredients\": [\"ingredient 1\", \"ingredient 2\"]\n}\n\nDo not use Markdown code fences.\nDo not include explanations or any text outside the JSON.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -16
+      ],
+      "id": "63cb322f-408b-4e3c-b702-fd4c97fa24c7",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "c5dGGSbVWgLVZiN3",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "23eb6dd0-c1bd-4457-835c-7b6d8938ce69",
+              "name": "message.text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        -176
+      ],
+      "id": "8e281c5c-642a-4705-b9f0-04ca3f69de1a",
+      "name": "Get ingridients"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2882fc4b-4ea6-4f05-b7f9-48a424d99496",
+              "name": "message.text",
+              "value": "={{ $json.content.parts.map(part => part.text).join('') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        464,
+        176
+      ],
+      "id": "0871acee-a28e-4256-abe5-b7701ac2a6f9",
+      "name": "Normalize Voice Input"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        176
+      ],
+      "id": "8442a8c8-78af-43f9-9c33-baae7b95acd0",
+      "name": "Transcribe Voice Message",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "c5dGGSbVWgLVZiN3",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.themealdb.com/api/json/v1/1/filter.php",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "i",
+              "value": "={{ $json.ingredients }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        -16
+      ],
+      "id": "71154f58-58a1-4a53-8d21-947c6de95a0d",
+      "name": "Search Recipes by Ingredient",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "url": "https://www.themealdb.com/api/json/v1/1/lookup.php",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "i",
+              "value": "={{ $json.idMeal }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        -32
+      ],
+      "id": "a4a8988a-c847-4405-8270-c63bf4c84fa0",
+      "name": "Get Recipe Details"
+    },
+    {
+      "parameters": {
+        "operation": "sendRichMessage",
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "richMessageText": "={{\n(() => {\n  const esc = value => String(value ?? '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;');\n\n  const meal = $json;\n\n  const ingredients = meal.ingredients\n    .map(i => `<li>${esc(i)}</li>`)\n    .join('');\n\n  const instructions = esc(meal.strInstructions)\n    .split(/\\r?\\n/)\n    .filter(Boolean)\n    .map(line => `<p>${line}</p>`)\n    .join('');\n\n  const sourceLink = meal.strSource\n    ? `<p><a href=\"${esc(meal.strSource)}\">Full recipe</a></p>`\n    : '';\n\n  return `\n    <figure>\n      <img src=\"${esc(meal.strMealThumb)}\"/>\n      <figcaption><b>${esc(meal.strMeal)}</b></figcaption>\n    </figure>\n\n    <p><b>Ingredient matches: ${meal.matchCount}</b></p>\n    <p><b>You have:</b> ${meal.matchedIngredients.map(esc).join(', ')}</p>\n\n    <h3>Ingredients</h3>\n    <ul>${ingredients}</ul>\n\n    <h3>Instructions</h3>\n    ${instructions}\n\n    ${sourceLink}\n  `;\n})()\n}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        -32
+      ],
+      "id": "f16fef54-90b3-4086-a51d-160831a35585",
+      "name": "Send Recipes",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.content.parts[0].text;\nconst parsed = JSON.parse(raw);\n\nreturn [{\n  json: {\n    input_type: 'photo',\n    availableIngredients: parsed.ingredients,\n    ingredients: parsed.ingredients.slice(0, 3)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -16
+      ],
+      "id": "6f56e287-06eb-4462-ace7-acd83b79eff8",
+      "name": "Parse Image Analysis"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "ingredients",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "availableIngredients",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        -16
+      ],
+      "id": "b93f9cf2-da66-4538-8126-3aed5e36aac0",
+      "name": "Split Ingredients"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Extract all food ingredients mentioned in the user's message.\n\nReturn a valid JSON object with exactly this structure:\n{\n  \"ingredients\": [\"ingredient 1\", \"ingredient 2\"]\n}\n\nDo not include Markdown or explanations.\n\nUser message:\n{{ $json.message.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -192
+      ],
+      "id": "63054ee0-0d51-4c09-8d62-7cc2a6527c73",
+      "name": "Extract Ingredients from Text",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "c5dGGSbVWgLVZiN3",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst response = JSON.parse(item.content.parts[0].text);\n\nreturn [{\n  json: {\n    input_type: 'text',\n    availableIngredients: response.ingredients,\n    ingredients: response.ingredients.slice(0, 3)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -288
+      ],
+      "id": "7be7e1c3-7cba-465e-bdca-fe78a09ea8f2",
+      "name": "Normalize Ingredients"
+    },
+    {
+      "parameters": {
+        "jsCode": "const uniqueMeals = {};\n\nfor (const item of $input.all()) {\n  const meals = item.json.meals || [];\n\n  for (const meal of meals) {\n    uniqueMeals[meal.idMeal] = meal;\n  }\n}\n\nconst results = Object.values(uniqueMeals).slice(0, 5);\n\nif (results.length === 0) {\n  return [{ json: { hasRecipes: false } }];\n}\n\nreturn results.map(meal => ({\n  json: {\n    ...meal,\n    hasRecipes: true\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        -16
+      ],
+      "id": "e8430c7d-4bc6-49df-9860-6b6eb0c5c1da",
+      "name": "Deduplicate Recipes"
+    },
+    {
+      "parameters": {
+        "jsCode": "const availableIngredients = $(\"Split Ingredients\").all()[0].json.availableIngredients;\n\nconst results = [];\n\nfunction normalize(value) {\n  return value.toLowerCase()\n    .trim()\n    .replace(/\\s+cheese$/, '')\n    .replace(/^lean minced beef$/, 'ground beef')\n    .replace(/^minced beef$/, 'ground beef')\n    .replace(/^egg yolks?$/, 'eggs')\n    .replace(/^onions$/, 'onion');\n}\n\nfunction escapeHtml(value) {\n  return String(value)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;');\n}\n\nfor (const item of $input.all()) {\n  const meal = item.json.meals[0];\n\n  const recipeIngredients = [];\n\n  for (let i = 1; i <= 20; i++) {\n    const ingredient = meal[`strIngredient${i}`];\n    if (ingredient?.trim()) recipeIngredients.push(ingredient.trim());\n  }\n\n  const matchedIngredients = recipeIngredients.filter(recipeIngredient =>\n    availableIngredients.some(\n      available => normalize(available) === normalize(recipeIngredient)\n    )\n  );\n\n  results.push({\n    json: {\n      idMeal: meal.idMeal,\n      strMeal: meal.strMeal,\n      strMealThumb: meal.strMealThumb,\n      strInstructions: meal.strInstructions,\n      strSource: meal.strSource,\n      matchedIngredients,\n      matchCount: matchedIngredients.length,\n      ingredients: recipeIngredients\n    }\n  });\n}\n\nresults.sort((a, b) => b.json.matchCount - a.json.matchCount);\n\nreturn results.slice(0, 3).map(item => {\n  const meal = item.json;\n\n  const caption = [\n    `<b>${escapeHtml(meal.strMeal)}</b>`,\n    `Ingredient matches: ${meal.matchCount}/${availableIngredients.length}`,\n    `You have: ${meal.matchedIngredients.map(escapeHtml).join(', ')}`,\n    meal.strSource\n      ? `<a href=\"${escapeHtml(meal.strSource)}\">Full recipe</a>`\n      : ''\n  ].filter(Boolean).join('\\n');\n\n  return {\n    json: {\n      ...meal,\n      caption\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        -32
+      ],
+      "id": "f6b24a7c-8b5d-4580-adfe-c03ad647a7c9",
+      "name": "Rank and Format Recipes"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0a96382f-1d00-4760-862a-58edc12883c0",
+              "leftValue": "={{ $json.ingredients }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        -288
+      ],
+      "id": "4601291e-6b1c-4da1-8cb8-558fc07c4fec",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6d8b16a2-c2d9-4590-a2d3-43a4d5a21568",
+              "leftValue": "={{ $json.hasRecipes }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1344,
+        -16
+      ],
+      "id": "7477d3e4-b0f2-4c28-b618-36413cd25a53",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "We couldn't identify any food ingredients in your input. Please try again with a clearer photo, voice message, or text.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        -224
+      ],
+      "id": "e75f2a8d-d41d-48c4-bc8e-524ae5d34ce9",
+      "name": "Send an error message",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "We found your ingredients, but couldn't find matching recipes in my recipe database.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        144
+      ],
+      "id": "32efc381-028a-4604-bb48-d8e21c1a157e",
+      "name": "Send an error message1",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.from.id }}",
+        "text": "🔎 Finding recipes...",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        -192
+      ],
+      "id": "5984c240-622a-4985-8727-b222ed6f5aad",
+      "name": "Send a text message",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteMessage",
+        "chatId": "={{ $json.result.chat.id }}",
+        "messageId": "={{ $json.result.message_id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2464,
+        -32
+      ],
+      "id": "acbe9846-ea06-4e9c-b3eb-7659f789e33e",
+      "name": "Delete a chat message",
+      "webhookId": "e0911a90-e556-4be8-9bca-05ad44c3a663",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        2304,
+        -32
+      ],
+      "id": "fb96370f-0679-4681-8bb6-a75bc0c17429",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get ingridients",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a voice file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an image": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Parse Image Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a voice file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Voice Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get ingridients": {
+      "main": [
+        [
+          {
+            "node": "Extract Ingredients from Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Voice Input": {
+      "main": [
+        [
+          {
+            "node": "Extract Ingredients from Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Voice Message": {
+      "main": [
+        [
+          {
+            "node": "Normalize Voice Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Recipes by Ingredient": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Recipes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Recipe Details": {
+      "main": [
+        [
+          {
+            "node": "Rank and Format Recipes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Recipes": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse Image Analysis": {
+      "main": [
+        [
+          {
+            "node": "Split Ingredients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Ingredients": {
+      "main": [
+        [
+          {
+            "node": "Search Recipes by Ingredient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Ingredients from Text": {
+      "main": [
+        [
+          {
+            "node": "Normalize Ingredients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Ingredients": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Recipes": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank and Format Recipes": {
+      "main": [
+        [
+          {
+            "node": "Send Recipes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Split Ingredients",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an error message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get Recipe Details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an error message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Delete a chat message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "8FEASd0hr2cDWQRM",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "aae91b7a-0062-4bc6-8f9f-1f2822ef233e",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

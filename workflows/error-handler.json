@@ -1,0 +1,170 @@
+{
+  "name": "Recipe Assistant — Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -32
+      ],
+      "id": "829d3900-ca2a-4aae-a01f-f68543a15a69",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=⚠️ **Recipe Assistant — Something went wrong**\n\nThe request couldn't be completed.\n\nThe AI service or recipe database may be temporarily unavailable.\n\nPlease try again in a few minutes.\n\n_Error details are available in n8n execution logs._",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        -48
+      ],
+      "id": "7b3cbd46-f969-450a-8be5-d87c95e2c04e",
+      "name": "Send a text message",
+      "credentials": {
+        "telegramApi": {
+          "id": "W8awYVrhxy6RivkX",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "execution",
+        "operation": "get",
+        "executionId": "={{ $json.execution.id }}",
+        "options": {
+          "activeWorkflows": true
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -32
+      ],
+      "id": "aee966a8-be0b-4245-a552-7ad7ce446772",
+      "name": "Get an execution",
+      "credentials": {
+        "n8nApi": {
+          "id": "7b0vKu8TTkzkxklG",
+          "name": "n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const runData = $input.first().json.data?.resultData?.runData || {};\nconst triggerRuns = runData['Telegram Trigger'] || [];\nconst msg = triggerRuns[0]?.data?.main?.[0]?.[0]?.json?.message;\n\nreturn [{\n  json: {\n    chatId: msg?.chat?.id ?? null,\n    errorMessage: $('Error Trigger').first().json.execution?.error?.message || 'Unknown error'\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        -32
+      ],
+      "id": "55932f05-1c7d-4998-9dcb-efc610532dba",
+      "name": "Get chat_id"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c9a524e6-937e-4722-8450-2da07559271b",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -192,
+        -32
+      ],
+      "id": "582ad3c1-e541-4bff-8f58-3091e372633f",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get an execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an execution": {
+      "main": [
+        [
+          {
+            "node": "Get chat_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get chat_id": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "de77f4ff-ea88-4640-8068-c565d9ac91ec",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,0 +1,9 @@
+{
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0",
+    "puppeteer": "^26.3.0"
+  },
+  "scripts": {
+    "diagrams": "node scripts/generate-workflow-diagrams.js"
+  }
+}
