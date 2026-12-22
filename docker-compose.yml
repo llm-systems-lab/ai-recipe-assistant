@@ -1,0 +1,27 @@
+services:
+  n8n:
+    container_name: n8n-recipes
+    image: docker.n8n.io/n8nio/n8n:stable
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: ${NEON_HOST}
+      DB_POSTGRESDB_PORT: ${NEON_PORT}
+      DB_POSTGRESDB_DATABASE: ${NEON_DATABASE}
+      DB_POSTGRESDB_USER: ${NEON_USER}
+      DB_POSTGRESDB_PASSWORD: ${NEON_PASSWORD}
+      DB_POSTGRESDB_SSL_ENABLED: "true"
+      DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED: "true"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      GENERIC_TIMEZONE: Europe/Warsaw
+      TZ: Europe/Warsaw
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL}
+      N8N_PROXY_HOPS: 1
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
